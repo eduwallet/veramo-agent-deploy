@@ -1,7 +1,9 @@
+# Each verifier runs in its own container, with the configuration from verifier/<name> in the
+# configuration repository, and is served on <hostname>.<verifierdomain>.
 # key refers to the alias of the verifier configured did keys
 verifiers:
   - name: sandbox
-    path: "/sandbox"
+    hostname: sandbox
     testPresentation: ABC
     token: "{{ tokens.sandbox.verAdmin }}"
     oidfed:

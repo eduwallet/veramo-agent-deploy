@@ -96,16 +96,28 @@ services:
 {% endfor %}
 
 {% if enableverifier %}
-  verifier:
+{% for installation in verifiers %}
+  verifier_{{ installation.name }}:
+{% if loop.first %}
     build:
       context: "{{ docker.dir }}/verifier"
       dockerfile: "{{ docker.dir }}/verifier/Dockerfile"
-    hostname: verifier
-    ports:
-      - {{ verifier.port }}:5002
-    restart: unless-stopped
+{% endif %}
+    image: "{{ compose_project }}_verifier"
+    hostname: verifier_{{ installation.name }}
+    volumes:
+      - "{{ configuration.dir }}/verifier/{{ installation.name }}:/conf:ro"
     environment:
       - TOOL=verifier
+      - DB_SCHEMA=verifier_{{ installation.name }}
+      - BASEURL={{ protocol }}://{{ installation.hostname }}.{{ verifierdomain }}
+      - DOMAIN={{ deploydomain }}
+      - ISSUER_DOMAIN={{ basedomain }}
+      - STATIC_DOMAIN=static.{{ basedomain }}
+      - VERIFIER_{{ installation.name | upper }}_TOKEN={{ installation.token }}
+    ports:
+      - {{ 5200 + loop.index0 }}:{{ verifier.port }}
+    restart: unless-stopped
     networks:
       - {{ compose_project }}
     depends_on:
@@ -116,17 +128,18 @@ services:
 {% if traefik.enabled %}
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.verifier.rule=Host(`{{ verifierdomain }}`)"
+      - "traefik.http.routers.verifier_{{ installation.name }}.rule=Host(`{{ installation.hostname }}.{{ verifierdomain }}`)"
 {% if traefik.secure == 'true' %}
-      - "traefik.http.routers.verifier.entrypoints=websecure"
-      - "traefik.http.routers.verifier.tls.certresolver=myresolver"
+      - "traefik.http.routers.verifier_{{ installation.name }}.entrypoints=websecure"
+      - "traefik.http.routers.verifier_{{ installation.name }}.tls.certresolver=myresolver"
 {% else %}
-      - "traefik.http.routers.verifier.entrypoints=web"
+      - "traefik.http.routers.verifier_{{ installation.name }}.entrypoints=web"
 {% endif %}
-{%- for tag in agent.extra_docker_compose_labels %}
+{% for tag in agent.extra_docker_compose_labels %}
       - "{{ tag }}"
-{%- endfor %}
+{% endfor %}
 {% endif %}
+{% endfor %}
 {% endif %}
 
 {% if verifierdeploy and verifierdeploy.install %}

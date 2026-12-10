@@ -34,19 +34,20 @@
     mode: 0755
   become: true
 
-- name: Copy generic Dockerfile for verifier
+# the verifier containers are set up in the same way as the issuer containers
+- name: Copy verifier Dockerfile
   ansible.builtin.shell:
-    cmd: "cp {{ configuration.dir }}/Dockerfile {{ docker.dir }}/verifier/"
+    cmd: "cp {{ configuration.dir }}/Dockerfile.issuer {{ docker.dir }}/verifier/Dockerfile"
   become: yes
 
-- name: Remove Verifier configuration
+- name: Copy generate.py for verifier
   ansible.builtin.shell:
-    cmd: "rm -rf {{ docker.dir }}/verifier/conf"
+    cmd: "cp {{ configuration.dir }}/generate.py {{ docker.dir }}/verifier/"
   become: yes
 
-- name: Copy Verifier configuration
+- name: Copy verifier docker-entrypoint.sh
   ansible.builtin.shell:
-    cmd: "/usr/bin/cp -fr {{ configuration.dir }} {{ docker.dir }}/verifier/conf"
+    cmd: "cp {{ configuration.dir }}/docker-entrypoint-issuer.sh {{ docker.dir }}/verifier/docker-entrypoint.sh"
   become: yes
 
 - name: Ensure ITB directory exists

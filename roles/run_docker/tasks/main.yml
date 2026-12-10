@@ -55,6 +55,16 @@
     loop_var: installation
   become: true
 
+- name: Ensure the database schema exists for each verifier
+  ansible.builtin.shell:
+    cmd: "docker compose -p {{ compose_project }} exec -T db psql -U {{ database.user }} -d {{ database.name }} -c 'CREATE SCHEMA IF NOT EXISTS \"verifier_{{ installation.name }}\";'"
+    chdir: "{{ docker.dir }}"
+  loop: "{{ verifiers }}"
+  loop_control:
+    loop_var: installation
+  become: true
+  when: enableverifier
+
 - name: Run the containers using docker compose
   ansible.builtin.shell:
     cmd: "docker compose -p {{ compose_project }} up -d"
