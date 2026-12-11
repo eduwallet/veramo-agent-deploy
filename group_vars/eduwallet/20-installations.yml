@@ -1,5 +1,8 @@
 # The list of installations defines the subpaths on the veramo-agent that the agent will listen to.
 # The configuration for these installations is now maintained in an external repository
+# hasTokenEndpoint: false for issuers with preAuthorizedCode: false in that configuration. These do
+#   not publish openid-configuration and oauth-authorization-server documents
+# test.as: create the test offer using the authorization_code flow instead of pre-authorized_code
 installations:
   - name: mbob
     hostname: mbob
@@ -32,7 +35,7 @@ installations:
         email:
           - "test@example.org"
     adminToken: "{{ tokens.mbobauth.admin }}"
-    hasTokenEndpoint: true
+    hasTokenEndpoint: false
 
   - name: tun
     hostname: tun
@@ -84,7 +87,7 @@ installations:
         email:
           - "test@example.org"
     adminToken: "{{ tokens.uvhauth.admin }}"
-    hasTokenEndpoint: true
+    hasTokenEndpoint: false
 
   - name: hbot
     hostname: hbot
@@ -117,7 +120,7 @@ installations:
         email:
           - "test@example.org"
     adminToken: "{{ tokens.hbotauth.admin }}"
-    hasTokenEndpoint: true
+    hasTokenEndpoint: false
 
   - name: nlgov
     hostname: nl.gov
@@ -131,12 +134,11 @@ installations:
         family_name: "janssen"
         nationality: "example"
     adminToken: "{{ tokens.nlgov.admin }}"
-    hasTokenEndpoint: true
+    hasTokenEndpoint: false
 
   - name: nbgov
     hostname: nb.gov
     test:
-      as: true
       credential: PID
       object:
         personal_administrative_number: "42"
@@ -169,7 +171,7 @@ installations:
   - name: epiauth
     hostname: epiauth
     adminToken: "{{ tokens.epiauth.admin }}"
-    hasTokenEndpoint: true
+    hasTokenEndpoint: false
 
   - name: sandbox
     hostname: sandbox
